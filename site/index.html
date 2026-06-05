@@ -3,43 +3,263 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- SEO -->
+    <title>2MOV — открытая платформа для райдшеринга и доставки в мессенджерах</title>
+    <meta name="description" content="2MOV — децентрализованная платформа для запуска райдшеринга и доставки через ботов в MAX и Telegram. Открытый исходный код, хостинг от 300 ₽/мес.">
+    <meta name="keywords" content="райдшеринг, доставка, бот, Telegram, MAX, открытый исходный код, 2mov, платформа, такси, попутчики, децентрализация, Go, MQTT, MongoDB, Docker">
+    <meta name="author" content="2MOV">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://2mov.ru/">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://2mov.ru/">
+    <meta property="og:title" content="2MOV — открытая платформа для райдшеринга и доставки">
+    <meta property="og:description" content="Запустите свой сервис райдшеринга и доставки через ботов в MAX и Telegram. Открытый код, хостинг от 300 ₽/мес.">
+    <meta property="og:image" content="https://2mov.ru/og-image.png">
+    <meta property="og:site_name" content="2MOV">
+    <meta property="og:locale" content="ru_RU">
+    
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://2mov.ru/">
+    <meta name="twitter:title" content="2MOV — открытая платформа для райдшеринга и доставки">
+    <meta name="twitter:description" content="Запустите свой сервис райдшеринга и доставки через ботов в MAX и Telegram. Открытый код, хостинг от 300 ₽/мес.">
+    <meta name="twitter:image" content="https://2mov.ru/og-image.png">
+    
+    <!-- Schema.org разметка -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "2MOV",
+        "description": "Открытая платформа для райдшеринга и доставки в мессенджерах",
+        "url": "https://2mov.ru",
+        "applicationCategory": "TransportationApplication",
+        "operatingSystem": "Linux, Docker",
+        "offers": {
+            "@type": "Offer",
+            "price": "300",
+            "priceCurrency": "RUB",
+            "description": "Хостинг от 300 ₽/мес"
+        }
+    }
+    </script>
+    
     <link rel="icon" href="/favicon.ico" type="image/x-icon">
-    <title>2MOV — платформа для райдшеринга и доставки</title>
+    
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0a0a0f;
             min-height: 100vh;
-            color: #fff;
+            color: #e0e0e0;
+            overflow-x: hidden;
         }
-        .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
-        h1 { font-size: 3rem; margin-bottom: 1rem; text-align: center; }
-        .subtitle { text-align: center; font-size: 1.2rem; opacity: 0.9; margin-bottom: 3rem; }
-        .notice {
-            background: #ff9800;
-            color: #1a1a2e;
+
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: 
+                radial-gradient(ellipse at 20% 50%, rgba(0, 255, 196, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(0, 140, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 80%, rgba(255, 140, 0, 0.06) 0%, transparent 50%),
+                #0a0a0f;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+            position: relative;
+        }
+
+        h1 {
+            font-size: clamp(2.5rem, 8vw, 4.5rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            background: linear-gradient(135deg, #ffffff 0%, #00ffc3 80%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
             text-align: center;
-            padding: 0.75rem;
-            border-radius: 2rem;
-            max-width: 800px;
-            margin: 0 auto 2rem auto;
-            font-weight: bold;
+            line-height: 1.1;
         }
+
+        .hero-subtitle {
+            text-align: center;
+            font-size: clamp(1rem, 3vw, 1.3rem);
+            color: #a0a0b0;
+            max-width: 650px;
+            margin: 0 auto 2.5rem auto;
+            line-height: 1.5;
+        }
+
+        .notice {
+            background: rgba(255, 140, 0, 0.12);
+            border: 1px solid rgba(255, 140, 0, 0.3);
+            color: #ffb74d;
+            text-align: center;
+            padding: 0.9rem 1.5rem;
+            border-radius: 50px;
+            max-width: 700px;
+            margin: 0 auto 2rem auto;
+            font-weight: 600;
+            font-size: 0.95rem;
+            backdrop-filter: blur(5px);
+            letter-spacing: 0.02em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .notice:hover {
+            background: rgba(255, 140, 0, 0.2);
+            border-color: rgba(255, 140, 0, 0.5);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 25px rgba(255, 140, 0, 0.15);
+        }
+
+        .bot-list {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 24px;
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 1.5rem 2.5rem;
+            font-size: 0.95rem;
+        }
+
+        .bot-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #c0c0d0;
+        }
+
+        .bot-item a {
+            color: #00ffc3;
+            text-decoration: none;
+            font-weight: 600;
+            background: rgba(0, 255, 196, 0.08);
+            padding: 0.25rem 0.9rem;
+            border-radius: 50px;
+            transition: all 0.25s ease;
+            font-size: 0.9rem;
+        }
+
+        .bot-item a:hover {
+            background: rgba(0, 255, 196, 0.2);
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .bot-label {
+            font-weight: 700;
+            color: #ffffff;
+            margin-right: 0.2rem;
+        }
+
+        .price-banner {
+            background: rgba(0, 255, 196, 0.06);
+            border: 1px solid rgba(0, 255, 196, 0.15);
+            border-radius: 16px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 2.5rem;
+            text-align: center;
+            font-size: 0.95rem;
+            color: #b0b0c0;
+            backdrop-filter: blur(8px);
+            max-width: 550px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .price-banner strong {
+            color: #00ffc3;
+        }
+
         .features {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 2rem;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.5rem;
             margin-bottom: 3rem;
         }
+
         .feature {
-            background: rgba(255,255,255,0.1);
-            backdrop-filter: blur(10px);
-            border-radius: 1rem;
-            padding: 1.5rem;
-            text-align: center;
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 20px;
+            padding: 1.8rem 1.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
         }
-        .feature h3 { margin-bottom: 0.5rem; }
+
+        .feature::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 196, 0.4), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .feature:hover {
+            background: rgba(255, 255, 255, 0.07);
+            border-color: rgba(255, 255, 255, 0.12);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.6);
+        }
+
+        .feature:hover::before {
+            opacity: 1;
+        }
+
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .feature h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: #ffffff;
+        }
+
+        .feature p {
+            font-size: 0.9rem;
+            color: #a0a0b0;
+            line-height: 1.5;
+        }
+
         .buttons {
             display: flex;
             justify-content: center;
@@ -47,90 +267,210 @@
             flex-wrap: wrap;
             margin-bottom: 3rem;
         }
+
         .btn {
-            background: #fff;
-            color: #0f2027;
-            padding: 0.75rem 1.5rem;
-            border-radius: 2rem;
+            background: #ffffff;
+            color: #0a0a0f;
+            padding: 0.85rem 2rem;
+            border-radius: 60px;
             text-decoration: none;
-            font-weight: bold;
-            transition: transform 0.2s;
+            font-weight: 700;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            border: 2px solid transparent;
+            letter-spacing: 0.02em;
         }
-        .btn:hover { transform: scale(1.05); }
+
+        .btn-primary {
+            background: #00ffc3;
+            color: #0a0a0f;
+            box-shadow: 0 4px 20px rgba(0, 255, 196, 0.25);
+        }
+
+        .btn-primary:hover {
+            background: #00e6b0;
+            box-shadow: 0 8px 30px rgba(0, 255, 196, 0.4);
+            transform: translateY(-2px);
+        }
+
         .btn-outline {
             background: transparent;
-            color: #fff;
-            border: 2px solid #fff;
+            color: #ffffff;
+            border: 2px solid rgba(255, 255, 255, 0.25);
         }
-        .bot-list {
-            background: rgba(255,255,255,0.05);
-            border-radius: 1rem;
-            padding: 1.5rem;
-            margin-bottom: 2rem;
-            text-align: center;
+
+        .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: translateY(-2px);
         }
-        .bot-list a {
-            color: #ff9800;
+
+        .repo-links {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 2.5rem;
+        }
+
+        .repo-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 0.6rem 1.2rem;
+            border-radius: 50px;
+            color: #c0c0d0;
             text-decoration: none;
-            margin: 0 0.5rem;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
         }
-        .bot-list a:hover { text-decoration: underline; }
-        footer { text-align: center; opacity: 0.7; font-size: 0.875rem; margin-top: 2rem; }
-        .license { font-size: 0.75rem; margin-top: 1rem; }
+
+        .repo-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+        }
+
+        .repo-link.github:hover {
+            border-color: rgba(139, 148, 158, 0.5);
+        }
+
+        .repo-link.gitflic:hover {
+            border-color: rgba(0, 255, 196, 0.4);
+        }
+
+        footer {
+            text-align: center;
+            opacity: 0.6;
+            font-size: 0.85rem;
+            margin-top: 1.5rem;
+            color: #808090;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            padding-top: 2rem;
+        }
+
+        .license {
+            font-size: 0.75rem;
+            margin-top: 0.8rem;
+            opacity: 0.7;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 1.5rem 1rem;
+            }
+            .bot-list {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.8rem;
+                padding: 1.2rem;
+            }
+            .buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
     </style>
 </head>
 <body>
+    <div class="bg-animation"></div>
     <div class="container">
-        <div class="notice">
-            ⚠️ ТЕСТОВЫЙ РЕЖИМ — ПРИСОЕДИНЯЙТЕСЬ К ТЕСТИРОВАНИЮ И РАЗРАБОТКЕ ⚠️
+        
+        <a href="https://github.com/piroman99/2mov" class="notice" target="_blank">
+            <span>⚡</span> ТЕСТОВЫЙ РЕЖИМ — ПРИСОЕДИНЯЙТЕСЬ К РАЗРАБОТКЕ НА GITHUB <span>⚡</span>
+        </a>
+        
+        <h1>2MOV</h1>
+        <p class="hero-subtitle">
+            Децентрализованная платформа для райдшеринга и доставки прямо в мессенджерах. 
+            Никаких приложений — только боты.
+        </p>
+        
+        <div class="price-banner">
+            💰 Ваши расходы — только хостинг. 10 водителей → <strong>~300 ₽/мес</strong>
         </div>
         
-        <h1>🚀 2MOV</h1>
-        <div class="subtitle">Платформа для запуска райдшеринга и доставки в мессенджерах</div>
-        
         <div class="bot-list">
-            <p>🤖 <strong>Тестовые боты:</strong></p>
-            <p>👤 Клиент (MAX): <a href="https://max.ru/id771903961307_2_bot">@2mov_client_bot</a></p>
-            <p>👤 Клиент (Telegram): <a href="https://t.me/dvamovbot">@dvamovbot</a></p>
-            <p>🚕 Водитель (MAX): <a href="https://max.ru/id771903961307_3_bot">@2mov_driver_bot</a></p>
+            <div class="bot-item">
+                <span class="bot-label">👤 Клиент MAX</span>
+                <a href="https://max.ru/id771903961307_2_bot" target="_blank">@2mov_client_bot</a>
+            </div>
+            <div class="bot-item">
+                <span class="bot-label">👤 Клиент TG</span>
+                <a href="https://t.me/dvamovbot" target="_blank">@dvamovbot</a>
+            </div>
+            <div class="bot-item">
+                <span class="bot-label">🚕 Водитель MAX</span>
+                <a href="https://max.ru/id771903961307_3_bot" target="_blank">@2mov_driver_bot</a>
+            </div>
         </div>
         
         <div class="features">
             <div class="feature">
-                <h3>🔧 Всё готово</h3>
-                <p>Боты для MAX и Telegram. Запустите свой сервис.</p>
+                <span class="feature-icon">🛠️</span>
+                <h3>Открытый исходный код</h3>
+                <p>Весь код на GitHub и GitFlic под лицензией MIT. Изучайте, правьте, внедряйте.</p>
             </div>
             <div class="feature">
-                <h3>🛠️ Открытый код</h3>
-                <p>Исходники на GitFlic. Участвуйте в разработке.</p>
+                <span class="feature-icon">💬</span>
+                <h3>MAX + Telegram</h3>
+                <p>Готовые боты для двух платформ. Не нужно писать приложения с нуля.</p>
             </div>
             <div class="feature">
-                <h3>⚡ Современный стек</h3>
-                <p>Go, MQTT, MongoDB, Docker.</p>
+                <span class="feature-icon">📦</span>
+                <h3>Готовая бизнес-логика</h3>
+                <p>Заказы, статусы, встроенный чат, рейтинги и панель администратора.</p>
             </div>
             <div class="feature">
-                <h3>💬 MAX + Telegram</h3>
-                <p>Приложений не нужно.</p>
+                <span class="feature-icon">⚡</span>
+                <h3>Современный стек</h3>
+                <p>Высокая нагрузка: Go, MQTT, MongoDB, Docker из коробки.</p>
             </div>
             <div class="feature">
-                <h3>📦 Логика под ключ</h3>
-                <p>Заказы, статусы, чаты, отзывы, админка.</p>
+                <span class="feature-icon">✅</span>
+                <h3>Белые списки</h3>
+                <p>Корректная работа даже в условиях строгой модерации контента.</p>
             </div>
             <div class="feature">
-                <h3>✅ Белые списки</h3>
-                <p>Будет работать даже в белых списках.</p>
+                <span class="feature-icon">🌍</span>
+                <h3>Децентрализация</h3>
+                <p>Каждый может поднять свой узел. Платформа принадлежит сообществу.</p>
             </div>
+        </div>
+        
+        <div class="repo-links">
+            <a href="https://github.com/piroman99/2mov" class="repo-link github" target="_blank">
+                <span>🐙</span> GitHub
+            </a>
+            <a href="https://gitflic.ru/project/piroman99/2mov" class="repo-link gitflic" target="_blank">
+                <span>🦊</span> GitFlic
+            </a>
         </div>
         
         <div class="buttons">
-            <a href="https://gitflic.ru/project/piroman99/2mov" class="btn">🐙 Забрать код</a>
-            <a href="https://max.ru/join/YaipMpUZmfNdHMHDocZu1_J-11-1Gy8MMlR9bi5tUzk" class="btn btn-outline">💬 Чат в MAX</a>
-            <a href="https://t.me/+sqoHu2mCloFlNjcy" class="btn btn-outline">💬 Чат в Telegram</a>
+            <a href="https://github.com/piroman99/2mov" class="btn btn-primary" target="_blank">
+                ⭐ Звёздочка на GitHub
+            </a>
+            <a href="https://max.ru/join/YaipMpUZmfNdHMHDocZu1_J-11-1Gy8MMlR9bi5tUzk" class="btn btn-outline" target="_blank">
+                💬 Чат в MAX
+            </a>
+            <a href="https://t.me/+sqoHu2mCloFlNjcy" class="btn btn-outline" target="_blank">
+                💬 Чат в Telegram
+            </a>
         </div>
         
         <footer>
-            <p>2MOV — открытая платформа для райдшеринга и доставки.<br>Присоединяйтесь к разработке и тестированию.</p>
-            <div class="license">© 2MOV | MIT License</div>
+            <p>2MOV — создавай мобильность вместе с нами.</p>
+            <div class="license">© 2MOV | Распространяется под лицензией MIT</div>
         </footer>
     </div>
 </body>
