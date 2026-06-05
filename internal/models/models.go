@@ -19,12 +19,16 @@ type User struct {
 type Session struct {
     UserID      string    `bson:"user_id"`
     Step        string    `bson:"step"`
+    Type        string    `bson:"type"`        // "quick" или "full"
     FromAddress string    `bson:"from_address"`
     FromLat     float64   `bson:"from_lat"`
     FromLon     float64   `bson:"from_lon"`
     ToAddress   string    `bson:"to_address"`
     ToLat       float64   `bson:"to_lat"`
     ToLon       float64   `bson:"to_lon"`
+    PhotoData   []byte    `bson:"-"`           // временное хранение (не в БД)
+    PhotoURL    string    `bson:"photo_url"`   // после загрузки в S3
+    Note        string    `bson:"note"`
     UpdatedAt   time.Time `bson:"updated_at"`
 }
 
@@ -40,6 +44,8 @@ type Order struct {
     Price       float64   `bson:"price"`
     Status      string    `bson:"status"`
     DriverID    string    `bson:"driver_id,omitempty"`
+    PhotoURL    string    `bson:"photo_url,omitempty"`
+    Note        string    `bson:"note,omitempty"`
     CreatedAt   time.Time `bson:"created_at"`
     CancelledBy string    `bson:"cancelled_by,omitempty"`
     CancelledAt time.Time `bson:"cancelled_at,omitempty"`

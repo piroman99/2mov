@@ -66,11 +66,12 @@ func runMaxBot() {
     // Установка подсказок команд
     go func() {
         commands := `{"commands":[
-            {"name":"start","description":"Регистрация и приветствие"},
-            {"name":"order","description":"Создать заказ на доставку"},
-            {"name":"help","description":"Справка по командам"},
-            {"name":"profile","description":"Мой профиль (рейтинг, поездки)"}
-        ]}`
+	    {"name":"start","description":"Регистрация и приветствие"},
+	    {"name":"order","description":"Быстрый заказ (адреса)"},
+	    {"name":"transfer","description":"Полный заказ (адреса + фото + примечание)"},
+	    {"name":"help","description":"Справка по командам"},
+	    {"name":"profile","description":"Мой профиль (рейтинг, поездки)"}
+	]}`
         req, _ := http.NewRequest("PATCH", "https://platform-api.max.ru/me", bytes.NewBufferString(commands))
         req.Header.Set("Authorization", token)
         req.Header.Set("Content-Type", "application/json")
