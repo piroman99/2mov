@@ -23,6 +23,7 @@ import (
     "2mov/internal/mymqtt"
     "2mov/internal/repository"
     "2mov/internal/utils"
+    "2mov/internal/s3"
 )
 
 var db *mongo.Database
@@ -45,6 +46,11 @@ func main() {
     log.Println("✅ Подключение к MongoDB установлено")
 
     mymqtt.Init()
+    if err := s3.Init(); err != nil {
+	    log.Printf("⚠️ S3 init error: %v", err)
+	    } else {
+	    log.Println("✅ S3 initialized")
+}
     runMaxBot()
 }
 
@@ -352,6 +358,10 @@ func runMaxBot() {
             session := models.Session{UserID: userIDStr, Step: "from", UpdatedAt: time.Now()}
             repository.SaveSession(db, session)
             utils.SendMessage(token, userIDStr, "📍 Отправьте точку отправления (геолокацию или адрес)")
+	case "/transfer":
+	    session := models.Session{UserID: userIDStr, Step: "from", Type: "full", UpdatedAt: time.Now()}
+	    repository.SaveSession(db, session)
+	    utils.SendMessage(token, userIDStr, "📍 Отправьте точку отправления (геолокацию или адрес)")
         default:
             session, err := repository.GetSession(db, userIDStr)
             if err == nil {
