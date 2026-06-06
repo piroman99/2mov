@@ -5,6 +5,7 @@ import (
     "fmt"
     "os"
     "time"
+    "log"
 
     "github.com/aws/aws-sdk-go/aws"
     "github.com/aws/aws-sdk-go/aws/credentials"
@@ -35,7 +36,7 @@ func Init() error {
             os.Getenv("S3_SECRET_KEY"),
             "",
         ),
-        S3ForcePathStyle: aws.Bool(false),
+        S3ForcePathStyle: aws.Bool(true),
     }))
     
     svc = s3.New(sess)
@@ -44,6 +45,7 @@ func Init() error {
 
 // Upload загружает файл в S3 (без сжатия)
 func Upload(fileData []byte, orderID, photoType string) (string, error) {
+    log.Printf("DEBUG S3: bucket=%s, endpoint=%s", bucket, endpoint)
     key := fmt.Sprintf("orders/%s/%s.jpg", orderID, photoType)
     _, err := svc.PutObject(&s3.PutObjectInput{
         Bucket:      aws.String(bucket),

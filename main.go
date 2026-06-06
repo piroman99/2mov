@@ -219,6 +219,7 @@ func runMaxBot() {
             w.WriteHeader(http.StatusOK)
             return
         }
+	log.Printf("DEBUG: Full update: %s", string(body))  // <-- ДОБАВИТЬ ЭТУ СТРОКУ
 
         var update map[string]interface{}
         if err := json.Unmarshal(body, &update); err != nil {
@@ -346,18 +347,54 @@ func runMaxBot() {
         if msg, ok := update["message"].(map[string]interface{}); ok {
             if body, ok := msg["body"].(map[string]interface{}); ok {
                 text, _ = body["text"].(string)
-                
-                // Обработка фото
-                if attachments, ok := body["attachments"].([]interface{}); ok && len(attachments) > 0 {
-                    for _, att := range attachments {
-                        if attMap, ok := att.(map[string]interface{}); ok && attMap["type"] == "photo" {
-                            log.Printf("📸 Получено фото от пользователя")
-                            // В MAX API нужно получить файл по ID
-                            // Пока заглушка
-                            photoData = []byte("placeholder_photo_data")
-                        }
-                    }
-                }
+//                
+
+// Обработка фото
+if attachments, ok := body["attachments"].([]interface{}); ok && len(attachments) > 0 {
+    for _, att := range attachments {
+        if attMap, ok := att.(map[string]interface{}); ok && attMap["type"] == "image" {
+            log.Printf("📸 Получено фото от пользователя")
+            
+            // Получаем URL фото
+            payload, ok := attMap["payload"].(map[string]interface{})
+            if !ok {
+                log.Printf("⚠️ Не удалось получить payload")
+                break
+            }
+            
+            photoURL, ok := payload["url"].(string)
+            if !ok {
+                log.Printf("⚠️ Не удалось получить URL фото")
+                break
+            }
+            
+            log.Printf("📸 Фото URL: %s", photoURL)
+            
+            // Скачиваем фото по URL
+            resp, err := http.Get(photoURL)
+            if err != nil {
+                log.Printf("⚠️ Ошибка скачивания фото: %v", err)
+                break
+            }
+            defer resp.Body.Close()
+            
+            if resp.StatusCode != http.StatusOK {
+                log.Printf("⚠️ Ошибка HTTP: %d", resp.StatusCode)
+                break
+            }
+            
+            photoData, err = io.ReadAll(resp.Body)
+            if err != nil {
+                log.Printf("⚠️ Ошибка чтения тела: %v", err)
+                break
+            }
+            
+            log.Printf("📸 Фото загружено, размер: %d байт", len(photoData))
+        }
+    }
+}
+
+//
             }
             if sender, ok := msg["sender"].(map[string]interface{}); ok {
                 if id, ok := sender["user_id"]; ok {
@@ -490,16 +527,21 @@ func runMaxBot() {
                     }
                     
                 case "photo":
-                    if len(photoData) > 0 {
-                        // Загружаем в S3 (временно, без реального orderID)
-                        photoURL, err := s3.Upload(photoData, "temp", "cargo")
-                        if err != nil {
-                            log.Printf("⚠️ Ошибка загрузки фото: %v", err)
-                        } else {
-                            session.PhotoURL = photoURL
-                            log.Printf("📸 Фото загружено: %s", photoURL)
-                        }
-                    }
+
+			log.Printf("DEBUG: photoData length = %d", len(photoData))
+			if len(photoData) > 0 {
+			    log.Printf("DEBUG: Calling s3.Upload...")
+			    photoURL, err := s3.Upload(photoData, session.UserID, "cargo")
+			    if err != nil {
+			        log.Printf("❌ S3 upload error: %v", err)
+			    } else {
+			        session.PhotoURL = photoURL
+			        log.Printf("✅ S3 upload success: %s", photoURL)
+			    }
+			} else {
+			    log.Printf("⚠️ photoData is empty, skipping upload")
+		}
+
                     session.Step = "note"
                     repository.SaveSession(db, session)
                     buttons := [][]map[string]interface{}{
