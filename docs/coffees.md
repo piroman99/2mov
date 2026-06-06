@@ -382,3 +382,82 @@ iptables -L -n | grep 1883
 ## 34. Водительский бот не проверяет, существует ли ещё получатель (клиент) перед отправкой
 
 **Планируемое улучшение:** Проверять, есть ли активный чат или заказ перед отправкой.
+
+## 35. Работа с изображениями в MAX Bot API
+
+**Проблема:** MAX Bot API не передаёт `file_id` для фото, как Telegram, а возвращает `url` и `photo_id` в attachment типа `image`.
+
+**Решение:** При получении фото в вебхуке необходимо:
+1. Извлечь `url` из `attachments[0].payload.url`
+2. Скачать файл по этой ссылке (она уже подписана и временна)
+3. Сохранить байты для дальнейшей обработки
+
+``
+if attMap["type"] == "image" {
+    payload := attMap["payload"].(map[string]interface{})
+    photoURL := payload["url"].(string)
+    resp, _ := http.Get(photoURL)
+    photoData, _ := io.ReadAll(resp.Body)
+}
+``
+
+**Планируемое улучшение:** Обрабатывать несколько фото, сжатие перед загрузкой.
+
+---
+
+## 36. S3 хранилище в Cloud.ru (VK Cloud)
+
+**Проблема:** Cloud.ru требует особых параметров для AWS SDK, иначе возникает ошибка `NoSuchBucket` или `InvalidParameter`.
+
+**Решение:** В `s3.NewSession` необходимо указать:
+- `S3ForcePathStyle: aws.Bool(true)` — иначе запросы идут в `bucket.s3.cloud.ru/...`, а нужно `s3.cloud.ru/bucket/...`
+- Endpoint: `s3.cloud.ru` (без https://)
+- Регион: `ru-central-1` (или `ru-msk`)
+
+**Пример конфигурации:**
+
+``
+sess := session.Must(session.NewSession(&aws.Config{
+    Region:           aws.String("ru-central-1"),
+    Endpoint:         aws.String("s3.cloud.ru"),
+    Credentials:      credentials.NewStaticCredentials(accessKey, secretKey, ""),
+    S3ForcePathStyle: aws.Bool(true),
+}))
+``
+
+**Переменные окружения:**
+
+``
+S3_BUCKET=2movorders
+S3_ENDPOINT=s3.cloud.ru
+S3_REGION=ru-central-1
+S3_ACCESS_KEY=tenant_id:key_id   # формат {tenant_id}:{key_id}
+S3_SECRET_KEY=your_secret_key
+``
+
+**Планируемое улучшение:** Переключиться на `aws-sdk-go-v2`, добавить автоматическое обновление подписанных URL.
+
+---
+
+## 37. Временное сохранение фото на VPS
+
+**Проблема:** При создании заказа через `/transfer` фото приходит до того, как создан `orderID`, поэтому нельзя сразу загрузить в S3 с правильным ключом.
+
+**Решение:** 
+1. Сохранить фото в сессию (или во временный файл) при получении.
+2. При создании заказа (`confirm_order`) загрузить фото в S3 с ключом `orders/{orderID}/cargo.jpg`.
+3. Обновить заказ, добавив `photoURL`.
+
+**Планируемое улучшение:** Использовать временные файлы на VPS вместо хранения в сессии (для больших фото).
+
+---
+
+## 38. Подписанные URL для S3
+
+**Проблема:** Бакет приватный, прямые ссылки не работают.
+
+**Решение:** Генерировать подписанные URL через `s3Client.GetObjectRequest().Presign(1 * time.Hour)`.
+
+**Важно:** Срок действия ссылки — 1 час. Этого достаточно, чтобы водитель мог посмотреть фото при доставке.
+
+**Планируемое улучшение:** Сделать срок действия настраиваемым через `/.env`.
