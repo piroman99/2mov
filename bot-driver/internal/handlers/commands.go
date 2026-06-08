@@ -61,7 +61,15 @@ func HandleOrders(token, userIDStr string, db *mongo.Database) {
 
         reply := fmt.Sprintf("🔹 Заказ #%s\n📅 %s\n👤 %s\n⭐ Рейтинг: %.1f\n🚕 Поездок: %d\n📍 %s → %s\n💰 %.0f ₽",
             o.ID[:8], timeStr, clientName, client.Rating, client.TripsCount, o.FromAddress, o.ToAddress, o.Price)
-        buttons := [][]map[string]interface{}{
+	
+	        // Добавляем примечание, если есть
+
+        if o.Note != "" {
+            reply += fmt.Sprintf("\n📝 %s", utils.ShortenNote(o.Note))
+        }
+        
+
+	buttons := [][]map[string]interface{}{
             {
                 {"type": "callback", "text": "✅ Принять", "payload": fmt.Sprintf("accept_%s", o.ID)},
                 {"type": "callback", "text": "🗺️ Маршрут", "payload": fmt.Sprintf("route_%s", o.ID)},
@@ -72,6 +80,7 @@ func HandleOrders(token, userIDStr string, db *mongo.Database) {
 }
 
 func HandleMyOrders(token, userIDStr string, db *mongo.Database) {
+    log.Printf("DEBUG: HandleMyOrders called for user %s", userIDStr)
     collection := db.Collection("orders")
     filter := bson.M{
         "driver_id": userIDStr,
@@ -105,6 +114,12 @@ func HandleMyOrders(token, userIDStr string, db *mongo.Database) {
 
         reply := fmt.Sprintf("✅ Заказ #%s\n📅 %s\n📍 %s → %s\n💰 %.0f ₽\n📌 Статус: %s",
             o.ID[:8], timeStr, o.FromAddress, o.ToAddress, o.Price, o.Status)
+
+	// Добавляем примечание, если есть
+	log.Printf("DEBUG: Order %s, Note = %s", o.ID, o.Note)
+	if o.Note != "" {
+	    reply += fmt.Sprintf("\n📝 %s", utils.ShortenNote(o.Note))
+	}
 
         var buttons [][]map[string]interface{}
         switch o.Status {

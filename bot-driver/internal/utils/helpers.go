@@ -5,6 +5,7 @@ import (
     "encoding/json"
     "fmt"
     "net/http"
+    "2mov-bot-driver/internal/constants"
 )
 
 func SendMessage(token, chatID, text string) {
@@ -35,4 +36,11 @@ func SendMessageWithButtons(token, chatID, text string, buttons [][]map[string]i
     req.Header.Set("Content-Type", "application/json")
     req.Header.Set("Authorization", token)
     http.DefaultClient.Do(req)
+}
+
+func ShortenNote(note string) string {
+    if len(note) > constants.MaxNoteLen {
+        return note[:constants.MaxNoteLen] + "..."
+    }
+    return note
 }

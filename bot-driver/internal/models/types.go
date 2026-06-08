@@ -17,4 +17,7 @@ type Order struct {
     CreatedAt   time.Time `bson:"created_at"`
     CancelledBy string    `bson:"cancelled_by,omitempty"`
     CancelledAt time.Time `bson:"cancelled_at,omitempty"`
+    Note        string `bson:"note,omitempty"`
+    PhotoURL    string `bson:"photo_url,omitempty"`
+
 }
