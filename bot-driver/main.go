@@ -126,6 +126,19 @@ func main() {
             case strings.HasPrefix(payload, "route_"):
                 orderID := strings.TrimPrefix(payload, "route_")
                 handlers.HandleRoute(token, userID, orderID, db)
+	
+	    case strings.HasPrefix(payload, "view_photo_"):
+	        orderID := strings.TrimPrefix(payload, "view_photo_")
+                var order models.Order
+                err := db.Collection("orders").FindOne(context.Background(), bson.M{"_id": orderID}).Decode(&order)
+                if err != nil {
+		        utils.SendMessage(token, userID, "❌ Заказ не найден")
+                } else if order.PhotoURL != "" {
+                utils.SendMessage(token, userID, fmt.Sprintf("📸 Фото груза:\n%s", order.PhotoURL))
+		    } else {
+	        utils.SendMessage(token, userID, "❌ Фото не найдено")
+   	        }
+	
             }
 
             answerURL := fmt.Sprintf("https://platform-api.max.ru/answers?callback_id=%s", callbackID)

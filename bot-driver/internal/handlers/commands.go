@@ -75,6 +75,13 @@ func HandleOrders(token, userIDStr string, db *mongo.Database) {
                 {"type": "callback", "text": "🗺️ Маршрут", "payload": fmt.Sprintf("route_%s", o.ID)},
             },
         }
+	//ссылка на фото
+	if o.PhotoURL != "" {
+ 	   buttons = append(buttons, []map[string]interface{}{
+       		 {"type": "callback", "text": "📸 Фото груза", "payload": fmt.Sprintf("view_photo_%s", o.ID)},
+  		 })
+	}
+	//
         utils.SendMessageWithButtons(token, userIDStr, reply, buttons)
     }
 }
@@ -154,6 +161,13 @@ func HandleMyOrders(token, userIDStr string, db *mongo.Database) {
         buttons = append(buttons, []map[string]interface{}{
             {"type": "callback", "text": "🗺️ Маршрут", "payload": fmt.Sprintf("route_%s", o.ID)},
         })
+	
+	if o.PhotoURL != "" {
+	    buttons = append(buttons, []map[string]interface{}{
+	        {"type": "callback", "text": "📸 Фото груза", "payload": fmt.Sprintf("view_photo_%s", o.ID)},
+	    })
+	}
+	
         utils.SendMessageWithButtons(token, userIDStr, reply, buttons)
     }
 }
