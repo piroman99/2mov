@@ -466,7 +466,7 @@ S3_SECRET_KEY=your_secret_key
 ### 📝 Напоминание на будущее (не забыть):
 **❌ Текущая проблема**
 
-   - Фото в S3 сохраняются с ключом orders/{userID}/cargo.jpg
+   - Фото в S3 сохраняются с ключом `orders/{userID}/cargo.jpg`
 
    - При новом заказе от того же пользователя фото перезаписывается
 
@@ -476,13 +476,13 @@ S3_SECRET_KEY=your_secret_key
 
    - В confirm_order сначала создавать заказ, получать order.ID
 
-   - Загружать фото в S3 с ключом orders/{orderID}/cargo.jpg
+   - Загружать фото в S3 с ключом `orders/{orderID}/cargo.jpg`
 
    - Обновлять заказ, добавляя photoURL
 
    - Удалять временный файл/данные из сессии
 
-**📋 Где править**
+**📋 Где править **
 
     `/root/2mov/main.go` — блок confirm_order
 
