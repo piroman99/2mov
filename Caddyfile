@@ -2,6 +2,9 @@
         handle /admin* {
         reverse_proxy bot:8080
     }
+    handle /status* {
+        reverse_proxy bot:8080
+    }
 
     handle /webhookd* {
         reverse_proxy bot-driver:8080

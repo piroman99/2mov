@@ -20,11 +20,13 @@ import (
     "go.mongodb.org/mongo-driver/mongo"
     "go.mongodb.org/mongo-driver/mongo/options"
     "2mov/internal/constants"
+    "2mov/internal/handlers"
     "2mov/internal/models"
     "2mov/internal/mymqtt"
     "2mov/internal/repository"
     "2mov/internal/s3"
     "2mov/internal/utils"
+
 )
 
 var db *mongo.Database
@@ -199,6 +201,7 @@ func runMaxBot() {
             if len(parts) == 2 {
                 clientID := parts[1]
                 status := string(msg.Payload())
+		log.Printf("🔔 DEBUG: Status received for %s: %s", clientID, status)
                 text := getStatusText(status)
                 if text != "" {
                     utils.SendMessage(token, clientID, text)
@@ -581,6 +584,10 @@ if attachments, ok := body["attachments"].([]interface{}); ok && len(attachments
 
         w.WriteHeader(http.StatusOK)
     })
+
+
+    // Статус сервисов
+    http.HandleFunc("/status", handlers.StatusHandler(db, adminUsername, adminPassword, token))
 
     go func() {
         log.Println("✅ HTTP-сервер запущен на :8080")
