@@ -26,7 +26,7 @@ type Session struct {
     ToAddress   string    `bson:"to_address"`
     ToLat       float64   `bson:"to_lat"`
     ToLon       float64   `bson:"to_lon"`
-    PhotoData   []byte    `bson:"-"`           // временное хранение (не в БД)
+    PhotoData   []byte    `bson:"photo_data,omitempty"`  // временное хранение (не в БД)
     PhotoURL    string    `bson:"photo_url"`   // после загрузки в S3
     Note        string    `bson:"note"`
     UpdatedAt   time.Time `bson:"updated_at"`

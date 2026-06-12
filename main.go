@@ -301,33 +301,47 @@ func runMaxBot() {
                 w.WriteHeader(http.StatusOK)
                 return
             } else if payload == "confirm_order" {
-                session, err := repository.GetSession(db, userID)
-                if err == nil {
-                    distance := utils.SimpleDistance(session.FromLat, session.FromLon, session.ToLat, session.ToLon)
-                    price := utils.CalculatePrice(distance)
-                    order := models.Order{
-                        ClientID:    userID,
-                        FromAddress: session.FromAddress,
-                        FromLat:     session.FromLat,
-                        FromLon:     session.FromLon,
-                        ToAddress:   session.ToAddress,
-                        ToLat:       session.ToLat,
-                        ToLon:       session.ToLon,
-                        Price:       price,
-                        Note:        session.Note,
-                        PhotoURL:    session.PhotoURL,
-                    }
-                    repository.SaveOrder(db, order)
-                    repository.DeleteSession(db, userID)
-                    sendCallbackAnswer(token, callbackID, "✅ Заказ создан! Ищем водителя...", "✅ Заказ создан! Ищем водителя...", true)
-
-                    buttons := [][]map[string]interface{}{
-                        {{"type": "callback", "text": "❌ Отменить заказ", "payload": "cancel_order"}},
-                    }
-                    utils.SendMessageWithButtons(token, userID, "✅ Заказ создан! Ищем водителя...", buttons)
-                }
-                w.WriteHeader(http.StatusOK)
+	 session, err := repository.GetSession(db, userID)
+	    if err == nil {
+	        // Сначала создаём заказ
+	        distance := utils.SimpleDistance(session.FromLat, session.FromLon, session.ToLat, session.ToLon)
+	        price := utils.CalculatePrice(distance)
+	        order := models.Order{
+        	    ClientID:    userID,
+	            FromAddress: session.FromAddress,
+        	    FromLat:     session.FromLat,
+	            FromLon:     session.FromLon,
+        	    ToAddress:   session.ToAddress,
+	            ToLat:       session.ToLat,
+        	    ToLon:       session.ToLon,
+	            Price:       price,
+        	    Note:        session.Note,
+	        }
+		log.Printf("🔍 DEBUG: order.ID before save = %s", order.ID)
+	        repository.SaveOrder(db, &order)
+        	log.Printf("🔍 DEBUG: order.ID after save = %s", order.ID)
+		log.Printf("🔍 DEBUG: PhotoData length = %d", len(session.PhotoData))
+	        // Если есть фото — загружаем и обновляем заказ
+	        if len(session.PhotoData) > 0 {
+        	    photoURL, err := s3.Upload(session.PhotoData, order.ID, "cargo")
+	            if err == nil {
+        	        repository.UpdateOrderPhoto(db, order.ID, photoURL)
+	            } else {
+        	        log.Printf("⚠️ Ошибка загрузки фото: %v", err)
+	            }
+	        }
+        
+	        repository.DeleteSession(db, userID)
+	        sendCallbackAnswer(token, callbackID, "✅ Заказ создан! Ищем водителя...", "✅ Заказ создан! Ищем водителя...", true)
+        
+	        buttons := [][]map[string]interface{}{
+        	    {{"type": "callback", "text": "❌ Отменить заказ", "payload": "cancel_order"}},
+	        }
+	        utils.SendMessageWithButtons(token, userID, "✅ Заказ создан! Ищем водителя...", buttons)
+	    }
+	    w.WriteHeader(http.StatusOK)
                 return
+
             } else if payload == "edit_order" {
                 repository.DeleteSession(db, userID)
                 sendCallbackAnswer(token, callbackID, "❌ Заказ отменён", "❌ Заказ отменён. Начните заново с /order или /transfer", true)
@@ -530,30 +544,22 @@ if attachments, ok := body["attachments"].([]interface{}); ok && len(attachments
                     }
                     
                 case "photo":
-
-			log.Printf("DEBUG: photoData length = %d", len(photoData))
-			if len(photoData) > 0 {
-			    log.Printf("DEBUG: Calling s3.Upload...")
-			    photoURL, err := s3.Upload(photoData, session.UserID, "cargo")
-			    if err != nil {
-			        log.Printf("❌ S3 upload error: %v", err)
-			    } else {
-			        session.PhotoURL = photoURL
-			        log.Printf("✅ S3 upload success: %s", photoURL)
-			    }
-			} else {
-			    log.Printf("⚠️ photoData is empty, skipping upload")
-		}
-
-                    session.Step = "note"
-                    repository.SaveSession(db, session)
-                    buttons := [][]map[string]interface{}{
-                        {
-                            {"type": "callback", "text": "✏️ Написать", "payload": "add_note"},
-                            {"type": "callback", "text": "⏩ Пропустить", "payload": "skip_note"},
-                        },
-                    }
-                    utils.SendMessageWithButtons(token, userIDStr, "📝 Добавьте примечание к заказу (можно пропустить):", buttons)
+	 	   if len(photoData) > 0 {
+		        session.PhotoData = photoData  // только сохраняем в сессию
+		        repository.SaveSession(db, session)
+		        log.Printf("📸 Фото сохранено в сессию, размер: %d байт", len(photoData))
+		    } else {
+		        log.Printf("⚠️ photoData empty, skipping")
+		    }
+		    session.Step = "note"
+		    repository.SaveSession(db, session)
+		    buttons := [][]map[string]interface{}{
+		        {
+		            {"type": "callback", "text": "✏️ Написать", "payload": "add_note"},
+		            {"type": "callback", "text": "⏩ Пропустить", "payload": "skip_note"},
+		        },
+		    }
+		    utils.SendMessageWithButtons(token, userIDStr, "📝 Добавьте примечание к заказу (можно пропустить):", buttons)
                     
                 case "note_text":
                     session.Note = text
